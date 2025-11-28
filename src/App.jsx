@@ -18,6 +18,7 @@ if (typeof window !== "undefined") {
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollTopBehaviour from "./components/common/ScrollTopBehaviour";
 import LiveChat from "./components/LiveChat";
+import LocationPrompt from "./components/common/LocationPrompt";
 
 // Import pages...
 import Home from "./pages";
@@ -97,6 +98,8 @@ const TOUR_STORAGE_KEY = 'wedeazzy_user_tour_status';
 
 const App = () => {
   const [showModal, setShowModal] = useState(false);
+  const [showLocationPrompt, setShowLocationPrompt] = useState(false);
+  const [locationAsked, setLocationAsked] = useState(false);
   const [runTour, setRunTour] = useState(false);
 useEffect(() => {
   AOS.init({ once: true });
@@ -106,7 +109,16 @@ useEffect(() => {
     if (!hasSeenTour) {
       setShowModal(true);
     }
-  }, []);
+    // Show location prompt when the app loads if the user hasn't declined
+    const declined = localStorage.getItem("wedeazzy_user_location_declined");
+    const coords = localStorage.getItem("wedeazzy_user_coords");
+    if (!declined && !coords && !locationAsked) {
+      setLocationAsked(true);
+      setTimeout(() => {
+        setShowLocationPrompt(true);
+      }, 750);
+    }
+  }, [locationAsked]);
 
   const handleAcceptTour = () => {
     localStorage.setItem(TOUR_STORAGE_KEY, 'true');
@@ -125,6 +137,13 @@ useEffect(() => {
         <BrowserRouter>
           <LiveChat /> 
           
+          <LocationPrompt
+            open={showLocationPrompt}
+            onClose={(didAllow) => {
+              // If user allowed, store coords already set by the prompt; the pages will pick it up
+              setShowLocationPrompt(false);
+            }}
+          />
           {/* <UserTour
             runTour={runTour}
             setRunTour={setRunTour}

@@ -19,6 +19,7 @@ import {
   objectToQueryString,
   urlSearchParamsToObject,
 } from "@/utils/DOMUtils";
+import { reverseGeocode, STORAGE_COORDS } from "@/utils/geolocation";
 import MobileBottomTab from "@/components/home/home-1/MobileBottomTab";
 
 
@@ -361,6 +362,38 @@ useEffect(() => {
     fetchCities();
     fetchCategories();
   }, []);
+
+  // Try mapping user's coords -> city and set defaults once cities are loaded
+  useEffect(() => {
+    const onLocationChanged = async () => {
+      const coordsRaw = localStorage.getItem(STORAGE_COORDS);
+      if (!coordsRaw || !cities || cities.length === 0 || defaultCitySet) return;
+      try {
+        const coords = JSON.parse(coordsRaw);
+        const { city } = await reverseGeocode(coords.lat, coords.lon);
+        if (city) {
+          const matchedCity = cities.find((c) => {
+            const cityLower = city.toLowerCase();
+            const cNameLower = (c.city_name || "").toLowerCase();
+            return cNameLower === cityLower || cityLower.includes(cNameLower) || cNameLower.includes(cityLower)
+          });
+          if (matchedCity) {
+            await fetchRegions(matchedCity.city_id);
+            await fetchSidebarRegions(matchedCity);
+            setSelectedCity(matchedCity);
+            setSearchParams((prev) => ({ ...prev, city_name: matchedCity.city_name }));
+            setDefaultCitySet(true);
+          } else {
+            setSearchParams((prev) => ({ ...prev, city_name: city }));
+          }
+        }
+      } catch (err) {
+        console.error("Failed reverse geocoding initial city for venues:", err);
+      }
+    };
+    window.addEventListener('wedeazzy:location-changed', onLocationChanged);
+    return () => window.removeEventListener('wedeazzy:location-changed', onLocationChanged);
+  }, [cities]);
 
 useEffect(() => {
   const params = urlSearchParamsToObject(queryParams);

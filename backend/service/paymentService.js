@@ -47,7 +47,7 @@ app.post("/create-order", async (req, res) => {
     });
   }
 
-  const frontendDomain = process.env.FRONTENT_DOMAIN;
+  const frontendDomain = process.env.FRONTEND_DOMAIN || process.env.FRONTENT_DOMAIN || "";
 
   try {
     const merchantOrderId = `WZ-${Date.now()}-${Math.floor(Math.random() * 1000)}`;

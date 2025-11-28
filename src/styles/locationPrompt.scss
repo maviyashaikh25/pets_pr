@@ -1,0 +1,50 @@
+/* basic styles for the location prompt modal */
+.location-prompt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.location-prompt-modal {
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  width: 440px;
+  max-width: calc(100vw - 40px);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.12);
+}
+
+.location-prompt-modal .buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid #e6e6e6;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 0;
+}
+
+.status {
+  font-size: 12px;
+  color: #919191;
+  margin-top: 8px;
+}

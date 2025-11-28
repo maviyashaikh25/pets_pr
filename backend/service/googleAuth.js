@@ -32,13 +32,18 @@ passport.deserializeUser((user, done) => {
 });
 
 // Configure Google Strategy
-passport.use(
-  new GoogleStrategy(
-    {
-      clientID: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "/auth/google/callback",
-    },
+// Register Google OAuth2 strategy only if client ID and secret are provided.
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  passport.use(
+    new GoogleStrategy(
+      {
+        clientID: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        // Prefer explicit BACKEND_URL if provided; otherwise fallback to relative path.
+        callbackURL: process.env.BACKEND_URL
+          ? `${process.env.BACKEND_URL.replace(/\/$/, "")}/auth/google/callback`
+          : "/auth/google/callback",
+      },
     async (accessToken, refreshToken, profile, done) => {
       try {
         const email = profile.emails[0].value;
@@ -94,8 +99,14 @@ passport.use(
         return done(error, null);
       }
     }
-  )
-);
+    )
+  );
+} else {
+  // If the OAuth environment variables are not set, print a clear message and skip strategy registration.
+  console.warn(
+    "Google OAuth is not configured. Skipping Google strategy setup. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the backend .env to enable it."
+  );
+}
 
 /**
  * @swagger
@@ -130,11 +141,8 @@ app.get(
   (req, res) => {
     const user = req.user;
     if (user) {
-      res.redirect(
-        `${process.env.FRONTENT_DOMAIN}?GoogleAuthentication=true`,
-        301,
-        { GoogleAuthentication: true }
-      );
+      const frontendDomain = process.env.FRONTEND_DOMAIN || process.env.FRONTENT_DOMAIN || "";
+      res.redirect(`${frontendDomain}?GoogleAuthentication=true`, 301, { GoogleAuthentication: true });
     } else {
       res.status(500).send("Error processing user data");
     }
